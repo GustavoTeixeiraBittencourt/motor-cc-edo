@@ -1,0 +1,398 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabela}\renewcommand{\refname}{Referências}\renewcommand{\appendixname}{Apêndice}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{circuits.ee.IEC,positioning,arrows.meta}
+\setlength{\parskip}{0.5em}
+\graphicspath{{../figuras/}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {â}{{\^a}}1 {ê}{{\^e}}1
+           {Ω}{{$\Omega$}}1 {²}{{$^2$}}1 {·}{{$\cdot$}}1 {±}{{$\pm$}}1 {ω}{{$\omega$}}1
+           {₂}{{$_2$}}1 {−}{{-}}1}
+
+\begin{document}
+
+%================================ CAPA
+\begin{titlepage}
+\centering
+{\large CENTRO UNIVERSITÁRIO DO ESTADO DO PARÁ -- CESUPA\par}
+{\large Engenharia da Computação\par}
+\vspace{0.5cm}
+{\large Cálculo III -- Profa. Suzane Alfaia Dias\par}
+\vfill
+{\LARGE \textbf{Modelagem da Velocidade Angular de um Motor Elétrico de Corrente Contínua por Equação Diferencial Linear de Segunda Ordem}\par}
+\vspace{0.8cm}
+{\large Projeto de Aplicação de Equações Diferenciais Lineares -- Tema 5\par}
+\vfill
+\begin{flushleft}
+\textbf{Equipe:}\\
+Gustavo Teixeira Bittencourt de Oliveira\\
+\textit{[Integrante 2]}\\
+\textit{[Integrante 3]}\\
+\textit{[Integrante 4]}
+\end{flushleft}
+\vfill
+{\large Belém -- PA\\ Novembro de 2026\par}
+\end{titlepage}
+
+%================================ 1
+\section{Identificação da equipe e título do projeto}
+\textbf{Título:} Modelagem da velocidade angular de um motor elétrico de corrente contínua por equação diferencial linear de segunda ordem.
+
+\textbf{Tema:} 5 -- Motor elétrico de corrente contínua.
+
+\textbf{Integrantes:} Gustavo Teixeira Bittencourt de Oliveira; [Integrante 2]; [Integrante 3]; [Integrante 4].
+
+%================================ 2
+\section{Introdução e pergunta de investigação}
+Motores de corrente contínua (CC) estão presentes em robôs, drones, ventiladores, impressoras, veículos elétricos e diversos equipamentos industriais. Em todos esses casos, interessa saber \emph{com que velocidade} o motor gira depois de ligado e \emph{quanto tempo} ele leva para chegar a essa velocidade.
+
+O motor CC é um sistema eletromecânico: a parte elétrica (circuito da armadura) produz uma corrente, que gera torque no eixo; a parte mecânica (rotor) gira e, ao girar, induz uma tensão contrária à alimentação (força contraeletromotriz). Essas duas partes são descritas por duas equações diferenciais de primeira ordem acopladas. Eliminando a corrente, obtém-se uma única equação diferencial ordinária (EDO) linear de segunda ordem para a velocidade angular, que pode ser resolvida pelos métodos estudados na disciplina.
+
+\textbf{Pergunta de investigação:}
+\begin{quote}
+\emph{Como a tensão aplicada e o coeficiente de atrito viscoso alteram a velocidade angular de regime e o tempo que o motor leva para entrar e permanecer na faixa de $\pm2\%$ dessa velocidade?}
+\end{quote}
+
+Para respondê-la, o trabalho (i) deduz a EDO a partir das leis físicas, (ii) resolve-a analiticamente, (iii) valida a solução com um método numérico aplicado ao sistema original e (iv) compara seis cenários, variando a tensão e o atrito.
+
+%================================ 3
+\section{Descrição do sistema, parâmetros e hipóteses}
+\subsection{Esquema do sistema}
+O motor é representado por um circuito de armadura (resistência $R$, indutância $L$ e fonte de força contraeletromotriz $e_b$) acoplado a um rotor de inércia $J$ sujeito a atrito viscoso $b$ (Figura~\ref{fig:esquema}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[circuit ee IEC, x=1cm, y=1cm, thick]
+  \draw (0,0) to [voltage source={info={$V$}}] (0,3);
+  \draw (0,3) to [resistor={info={$R$}}] (3,3);
+  \draw (3,3) to [inductor={info={$L$}}] (6,3);
+  \draw (6,3) -- (6,2.1);
+  \draw (6,1.5) circle (0.6) node {$e_b$};
+  \draw (6,0.9) -- (6,0) -- (0,0);
+  \node at (3,2.4) {$i(t)\ \rightarrow$};
+  \draw[line width=2pt] (6.6,1.5) -- (8,1.5);
+  \draw (8.6,1.5) ellipse (0.6 and 1.0);
+  \node at (8.6,1.5) {$J$};
+  \node[align=center] at (8.6,-0.1) {\small atrito $b$};
+  \draw[-{Stealth}] (9.5,0.6) arc (-60:60:1.0);
+  \node at (10.3,1.5) {$\omega(t)$};
+\end{tikzpicture}
+\caption{Esquema simplificado do motor CC: circuito da armadura (esquerda) e rotor (direita).}
+\label{fig:esquema}
+\end{figure}
+
+\subsection{Variáveis e parâmetros}
+\begin{table}[H]
+\centering
+\begin{tabular}{llll}
+\toprule
+Símbolo & Significado & Valor base & Unidade \\
+\midrule
+$t$ & tempo & $t\ge 0$ & s \\
+$i(t)$ & corrente na armadura & variável & A \\
+$\omega(t)$ & velocidade angular do eixo & variável & rad/s \\
+$V$ & tensão aplicada (degrau) & 12 & V \\
+$R$ & resistência da armadura & 1 & $\Omega$ \\
+$L$ & indutância da armadura & 0,5 & H \\
+$J$ & momento de inércia do rotor & 0,01 & kg$\cdot$m$^2$ \\
+$b$ & coeficiente de atrito viscoso & 0,1 & N$\cdot$m$\cdot$s/rad \\
+$K$ & constante de torque ($K_t$) e de FCEM ($K_b$) & 0,01 & N$\cdot$m/A $=$ V$\cdot$s/rad \\
+\bottomrule
+\end{tabular}
+\caption{Variáveis e parâmetros do modelo.}
+\end{table}
+
+\textbf{Origem dos parâmetros:} os valores de $R$, $L$, $J$, $b$ e $K$ foram retirados do material \emph{DC Motor Speed: System Modeling}, das \emph{Control Tutorials for MATLAB \& Simulink} da University of Michigan \cite{ctms}, referência didática amplamente usada. A tensão de 12~V foi escolhida por ser um valor comum de alimentação de motores pequenos. No SI, a constante de torque $K_t$ e a constante de força contraeletromotriz $K_b$ são numericamente iguais \cite{nise}; por isso usa-se um único símbolo $K$.
+
+\subsection{Hipóteses simplificadoras}
+\begin{enumerate}
+\item O atrito é \textbf{viscoso e linear}: o torque de atrito é $b\,\omega$ (atrito seco/de Coulomb desprezado).
+\item \textbf{Não há carga} acoplada ao eixo (torque de carga nulo).
+\item Os parâmetros $R$, $L$, $J$, $b$ e $K$ são \textbf{constantes} (sem aquecimento, saturação magnética ou desgaste).
+\item O campo magnético é constante (motor de ímã permanente), de modo que o torque é proporcional à corrente: $\tau = K\,i$.
+\item A tensão é aplicada como um \textbf{degrau ideal} em $t=0$: $V(t)=V$ para $t\ge0$.
+\item O motor parte do \textbf{repouso} e sem corrente: $\omega(0)=0$ e $i(0)=0$.
+\end{enumerate}
+
+%================================ 4
+\section{Modelo matemático e classificação da EDO}
+\subsection{Equações físicas}
+\textbf{Parte elétrica.} Pela lei das tensões de Kirchhoff, a tensão da fonte é igual à soma das quedas no resistor, no indutor e da força contraeletromotriz $e_b=K\omega$:
+\begin{equation}
+L\,\frac{di}{dt} + R\,i + K\,\omega = V. \label{eq:eletrica}
+\end{equation}
+
+\textbf{Parte mecânica.} Pela segunda lei de Newton para rotação, o torque do motor $K i$ menos o torque de atrito $b\omega$ produz a aceleração angular:
+\begin{equation}
+J\,\frac{d\omega}{dt} + b\,\omega = K\,i. \label{eq:mecanica}
+\end{equation}
+
+\subsection{Eliminação da corrente}
+\textbf{Passo 1.} Isola-se $i$ em \eqref{eq:mecanica}:
+\begin{equation}
+i = \frac{J\,\omega' + b\,\omega}{K}. \label{eq:i}
+\end{equation}
+
+\textbf{Passo 2.} Deriva-se \eqref{eq:i} em relação a $t$ (os parâmetros são constantes):
+\begin{equation*}
+i' = \frac{J\,\omega'' + b\,\omega'}{K}.
+\end{equation*}
+
+\textbf{Passo 3.} Substituem-se $i$ e $i'$ em \eqref{eq:eletrica}:
+\begin{equation*}
+L\,\frac{J\omega'' + b\omega'}{K} + R\,\frac{J\omega' + b\omega}{K} + K\omega = V.
+\end{equation*}
+
+\textbf{Passo 4.} Multiplica-se tudo por $K$ e agrupam-se os termos de mesma derivada:
+\begin{equation}
+\boxed{(LJ)\,\omega'' + (Lb + RJ)\,\omega' + (Rb + K^2)\,\omega = K\,V} \label{eq:edo}
+\end{equation}
+
+\textbf{Passo 5.} Com os valores da Tabela 1:
+\begin{align*}
+LJ &= 0{,}5\cdot0{,}01 = 0{,}005,\\
+Lb + RJ &= 0{,}5\cdot0{,}1 + 1\cdot0{,}01 = 0{,}06,\\
+Rb + K^2 &= 1\cdot0{,}1 + 0{,}01^2 = 0{,}1001,\\
+KV &= 0{,}01\cdot12 = 0{,}12,
+\end{align*}
+\begin{equation}
+0{,}005\,\omega'' + 0{,}06\,\omega' + 0{,}1001\,\omega = 0{,}12. \label{eq:edonum}
+\end{equation}
+
+\subsection{Condições iniciais}
+A primeira condição vem direto da hipótese de repouso: $\omega(0)=0$. A segunda é obtida avaliando \eqref{eq:mecanica} em $t=0$ com $i(0)=0$:
+\[
+J\,\omega'(0) = K\,i(0) - b\,\omega(0) = 0 - 0 \;\Rightarrow\; \omega'(0)=0.
+\]
+
+\subsection{Classificação}
+\begin{itemize}
+\item \textbf{Ordem 2}: a maior derivada é $\omega''$.
+\item \textbf{Linear}: $\omega$, $\omega'$ e $\omega''$ aparecem apenas na primeira potência, não se multiplicam entre si e não estão dentro de funções não lineares; os coeficientes não dependem de $\omega$.
+\item \textbf{Coeficientes constantes}: $LJ$, $Lb+RJ$ e $Rb+K^2$ não dependem de $t$.
+\item \textbf{Não homogênea}: o termo independente $KV$ é não nulo.
+\item \textbf{Intervalo de análise}: $t\in[0,\infty)$. Como os coeficientes são contínuos e $LJ\neq0$, todo ponto é regular e o problema de valor inicial tem solução única nesse intervalo.
+\end{itemize}
+
+%================================ 5
+\section{Resolução analítica detalhada}
+\subsection{Equação homogênea associada}
+A equação homogênea é $0{,}005\,\omega''+0{,}06\,\omega'+0{,}1001\,\omega=0$. Testando $\omega=e^{rt}$, obtém-se a equação característica:
+\[
+0{,}005\,r^2 + 0{,}06\,r + 0{,}1001 = 0 \quad\xrightarrow{\;\div 0{,}005\;}\quad r^2 + 12\,r + 20{,}02 = 0.
+\]
+Pela fórmula de Bhaskara:
+\[
+\Delta = 12^2 - 4\cdot1\cdot20{,}02 = 144 - 80{,}08 = 63{,}92, \qquad \sqrt{\Delta}\approx 7{,}9950,
+\]
+\[
+r_1 = \frac{-12 + 7{,}9950}{2} \approx -2{,}0025, \qquad r_2 = \frac{-12 - 7{,}9950}{2} \approx -9{,}9975.
+\]
+As raízes são \textbf{reais, distintas e negativas}. Por isso as soluções fundamentais são exponenciais decrescentes, sem termos trigonométricos: o sistema é \textbf{superamortecido} (não oscila) e é estável. A solução homogênea é
+\[
+\omega_h(t) = C_1\,e^{-2{,}0025\,t} + C_2\,e^{-9{,}9975\,t}.
+\]
+
+\textbf{Comentário sobre outros tipos de raízes.} Se $\Delta=0$ (raiz repetida $r$), a segunda solução seria $t\,e^{rt}$, pois $e^{rt}$ sozinha não forma um conjunto de duas soluções independentes. Se $\Delta<0$ (raízes $\alpha\pm\beta i$), a fórmula de Euler leva a $e^{\alpha t}\cos\beta t$ e $e^{\alpha t}\sin\beta t$, e a velocidade oscilaria em torno do regime antes de estabilizar. O código implementado trata os três casos; por exemplo, com $K=0{,}5$ obtém-se $\Delta<0$.
+
+\subsection{Conjunto fundamental e Wronskiano}
+Seja $y_1=e^{r_1t}$ e $y_2=e^{r_2t}$. O Wronskiano é
+\[
+W(y_1,y_2)(t) = \begin{vmatrix} y_1 & y_2 \\ y_1' & y_2' \end{vmatrix}
+= e^{r_1t}\cdot r_2e^{r_2t} - r_1e^{r_1t}\cdot e^{r_2t} = (r_2-r_1)\,e^{(r_1+r_2)t}.
+\]
+No ponto regular $t=0$:
+\[
+W(0) = r_2 - r_1 = -9{,}9975 - (-2{,}0025) = -7{,}9950 \neq 0.
+\]
+\textbf{Interpretação:} como o Wronskiano é não nulo, $y_1$ e $y_2$ são linearmente independentes e formam um conjunto fundamental de soluções; qualquer solução da homogênea é combinação linear delas. Como a exponencial nunca se anula, $W(t)\neq0$ para todo $t$, coerente com o teorema de Abel ($W(t)=W(0)\,e^{-(a_1/a_2)t}$, com $a_1/a_2=12=-(r_1+r_2)$).
+
+\subsection{Solução particular}
+O termo não homogêneo é constante ($0{,}12$). Pelo \textbf{método dos coeficientes a determinar}, escolhe-se uma solução particular constante $\omega_p=A$. O método é adequado porque o lado direito é um polinômio de grau zero e $r=0$ não é raiz da equação característica (logo não é preciso multiplicar por $t$). Como $\omega_p'=\omega_p''=0$:
+\[
+0{,}005\cdot0 + 0{,}06\cdot0 + 0{,}1001\,A = 0{,}12 \;\Rightarrow\; A = \frac{0{,}12}{0{,}1001} \approx 1{,}1988 \text{ rad/s}.
+\]
+De forma geral, $\omega_p = \dfrac{KV}{Rb+K^2}$. Fisicamente, $\omega_p$ é a \textbf{velocidade de regime}: quando o motor estabiliza, a aceleração é nula e o torque do motor equilibra exatamente o atrito.
+
+\textit{Método alternativo:} a variação de parâmetros também levaria ao mesmo $\omega_p$, mas exige integrais desnecessárias para um termo constante.
+
+\subsection{Solução geral e condições iniciais}
+\[
+\omega(t) = C_1\,e^{r_1t} + C_2\,e^{r_2t} + 1{,}1988, \qquad
+\omega'(t) = r_1C_1\,e^{r_1t} + r_2C_2\,e^{r_2t}.
+\]
+Aplicando $\omega(0)=0$ e $\omega'(0)=0$:
+\[
+\begin{cases}
+C_1 + C_2 = -1{,}1988\\
+-2{,}0025\,C_1 - 9{,}9975\,C_2 = 0
+\end{cases}
+\]
+Da segunda equação,
+\[C_1 = -\frac{9{,}9975}{2{,}0025}\,C_2 \approx -4{,}9925\,C_2.\] Substituindo na primeira: $-3{,}9925\,C_2 = -1{,}1988 \Rightarrow C_2\approx 0{,}3003$ e $C_1\approx-1{,}4991$. Em forma fechada, $C_1 = -\omega_p\,\dfrac{r_2}{r_2-r_1}$ e $C_2=\omega_p\,\dfrac{r_1}{r_2-r_1}$. Portanto:
+\begin{equation}
+\boxed{\omega(t) = 1{,}1988 - 1{,}4991\,e^{-2{,}0025\,t} + 0{,}3003\,e^{-9{,}9975\,t}\ \text{rad/s}} \label{eq:sol}
+\end{equation}
+A corrente é recuperada por \eqref{eq:i}: $i(t)=\big(J\omega'(t)+b\,\omega(t)\big)/K$.
+
+\subsection{Verificação}
+\textbf{Condições iniciais:}
+\begin{align*}
+\omega(0) &= 1{,}1988 - 1{,}4991 + 0{,}3003 = 0{,}0000\ \checkmark\\
+\omega'(0) &= (-2{,}0025)(-1{,}4991) + (-9{,}9975)(0{,}3003) = 3{,}0019 - 3{,}0022 \approx 0\ \checkmark
+\end{align*}
+(a diferença de $0{,}0003$ vem do arredondamento a quatro casas).
+
+\textbf{Substituição na EDO:} cada exponencial $e^{r_kt}$ satisfaz $0{,}005r_k^2+0{,}06r_k+0{,}1001=0$, então a parte homogênea anula o lado esquerdo e resta $0{,}1001\cdot1{,}1988 = 0{,}1200 = KV$ \checkmark. O script também calcula o resíduo numericamente ao longo de $t\in[0,5]$\,s, obtendo valor máximo de $2{,}4\times10^{-6}$, atribuído à derivação numérica.
+
+\textbf{Limite:} quando $t\to\infty$, as exponenciais tendem a zero e $\omega\to1{,}1988$ rad/s, o valor de regime \checkmark.
+
+%================================ 6
+\section{Implementação e verificação computacional}
+A implementação foi feita em \textbf{Python 3} com as bibliotecas NumPy, SciPy e Matplotlib, no arquivo \texttt{motor\_cc.py}. Os parâmetros ficam reunidos no dicionário \texttt{BASE} e podem ser alterados livremente. O programa:
+\begin{enumerate}
+\item avalia a solução analítica (\texttt{solucao\_analitica}), tratando os casos de raízes reais distintas, repetidas e complexas;
+\item resolve numericamente o \textbf{sistema original acoplado} \eqref{eq:eletrica}--\eqref{eq:mecanica} em $(i,\omega)$ com a rotina \texttt{scipy.integrate.solve\_ivp}, método \textbf{RK45} (Runge--Kutta explícito de ordem 4(5) com passo adaptativo, de Dormand--Prince) \cite{scipy}, com tolerâncias $10^{-9}$ (relativa) e $10^{-12}$ (absoluta);
+\item compara as duas soluções e calcula o resíduo da EDO;
+\item simula os cenários e calcula as medidas quantitativas;
+\item salva todos os gráficos do relatório na pasta \texttt{figuras/}.
+\end{enumerate}
+
+Resolver o sistema original, e não a EDO já reduzida, é uma escolha intencional: se a eliminação da corrente tivesse algum erro algébrico, as soluções analítica e numérica não coincidiriam. Assim, a comparação valida tanto a resolução quanto a modelagem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{01_validacao.png}
+\caption{Cenário base ($V=12$ V, $b=0{,}1$). Esquerda: solução analítica (linha) e numérica RK45 (pontos). Direita: erro absoluto entre as duas, em escala logarítmica.}
+\label{fig:valid}
+\end{figure}
+
+A Figura~\ref{fig:valid} mostra que as curvas são indistinguíveis; o erro máximo é de $3{,}4\times10^{-10}$ rad/s, da ordem das tolerâncias do integrador. A curva começa com tangente horizontal (pois $\omega'(0)=0$), tem formato de ``S'' suave e se aproxima assintoticamente de 1,1988 rad/s, sem ultrapassá-la, como esperado de um sistema superamortecido.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{02_corrente.png}
+\caption{Corrente na armadura no cenário base: analítica (via $i=(J\omega'+b\omega)/K$) e numérica.}
+\label{fig:corrente}
+\end{figure}
+
+A corrente (Figura~\ref{fig:corrente}) cresce de zero e se estabiliza em cerca de $11{,}99$ A. Como $K$ é pequeno, a força contraeletromotriz $K\omega\approx0{,}012$ V é quase nula, e a corrente de regime fica praticamente igual a $V/R=12$ A. A indutância é responsável pela subida gradual da corrente, com constante de tempo próxima de $L/R=0{,}5$ s.
+
+\textbf{Execução:} \texttt{pip install -r requirements.txt} e \texttt{python motor\_cc.py}. As instruções completas estão no arquivo \texttt{README.md} do repositório.
+
+%================================ 7
+\section{Comparação de cenários}
+Foram investigados seis cenários, em dois grupos: variação da tensão ($V=6$, 12 e 24 V, com $b=0{,}1$) e variação do atrito ($b=0{,}05$, 0,1 e 0,2 N$\cdot$m$\cdot$s/rad, com $V=12$ V). As medidas quantitativas são:
+\begin{itemize}
+\item $\omega_{reg}$: velocidade de regime;
+\item $t_{sub}$: tempo de subida, de 10\% a 90\% de $\omega_{reg}$;
+\item $t_{2\%}$: tempo de acomodação, a partir do qual $\omega$ entra e permanece na faixa $\pm2\%$ de $\omega_{reg}$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Cenário & Raízes $r_1$, $r_2$ & $\omega_{reg}$ (rad/s) & rpm & $t_{sub}$ (s) & $t_{2\%}$ (s)\\
+\midrule
+$V=6$ V    & $-2{,}0025$; $-9{,}9975$ & 0,5994 & 5,72 & 1,135 & 2,066\\
+$V=12$ V   & $-2{,}0025$; $-9{,}9975$ & 1,1988 & 11,45 & 1,135 & 2,066\\
+$V=24$ V   & $-2{,}0025$; $-9{,}9975$ & 2,3976 & 22,90 & 1,135 & 2,066\\
+\midrule
+$b=0{,}05$ & $-2{,}0067$; $-4{,}9933$ & 2,3952 & 22,87 & 1,229 & 2,206\\
+$b=0{,}10$ & $-2{,}0025$; $-9{,}9975$ & 1,1988 & 11,45 & 1,135 & 2,066\\
+$b=0{,}20$ & $-2{,}0011$; $-19{,}9989$ & 0,5997 & 5,73 & 1,107 & 2,008\\
+\bottomrule
+\end{tabular}
+\caption{Medidas quantitativas dos seis cenários (tempo simulado: 0 a 5 s).}
+\label{tab:cenarios}
+\end{table}
+
+\subsection{Efeito da tensão aplicada}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{03_tensao.png}
+\caption{Velocidade angular para $V=6$, 12 e 24 V ($b=0{,}1$).}
+\label{fig:tensao}
+\end{figure}
+A tensão $V$ aparece \emph{apenas} no lado direito de \eqref{eq:edo}; ela não entra na equação característica. Logo, as raízes $r_1$ e $r_2$ não mudam e as curvas da Figura~\ref{fig:tensao} têm exatamente a mesma forma, apenas em escalas diferentes. Pela linearidade, $\omega_{reg}=KV/(Rb+K^2)$ é \textbf{diretamente proporcional} a $V$: dobrar a tensão dobra a velocidade final. Como o tempo de acomodação é definido em relação ao próprio valor final, ele é o mesmo ($2{,}066$ s) nos três casos.
+
+\subsection{Efeito do atrito viscoso}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{04_atrito.png}
+\caption{Velocidade angular para $b=0{,}05$; 0,1 e 0,2 N$\cdot$m$\cdot$s/rad ($V=12$ V).}
+\label{fig:atrito}
+\end{figure}
+O atrito aparece nos coeficientes de $\omega'$ e de $\omega$; portanto altera \emph{tanto} a velocidade de regime \emph{quanto} as raízes. Na Figura~\ref{fig:atrito}, dobrar $b$ reduz $\omega_{reg}$ aproximadamente à metade, pois $\omega_{reg}=KV/(Rb+K^2)\approx KV/(Rb)$ quando $K^2\ll Rb$.
+
+O efeito sobre o tempo, porém, é pequeno: $t_{2\%}$ passa de 2,21 s para 2,01 s, uma redução de apenas cerca de 9\% enquanto $b$ quadruplica. A explicação está nas raízes. Como $K^2$ é muito pequeno, a equação característica fica aproximadamente $(Lr+R)(Jr+b)\approx0$, cujas raízes são
+\[
+r_1\approx-\frac{R}{L}=-2 \quad\text{(polo elétrico)}, \qquad r_2\approx-\frac{b}{J} \quad\text{(polo mecânico)}.
+\]
+A Tabela~\ref{tab:cenarios} confirma: $r_2\approx-5$, $-10$ e $-20$ acompanham $-b/J$, enquanto $r_1$ permanece perto de $-2$. O termo $e^{r_1t}$ é o que decai mais devagar e, por isso, \textbf{domina} o tempo de resposta. Aumentar $b$ só acelera a parte que já era rápida; a dinâmica lenta é imposta pelo circuito elétrico ($L/R=0{,}5$ s).
+
+%================================ 8
+\section{Conclusões e limitações}
+\subsection{Resposta à pergunta de investigação}
+\begin{itemize}
+\item \textbf{Tensão:} altera \emph{somente} a velocidade final, de forma proporcional ($\omega_{reg}\propto V$). Não altera o tempo de resposta, porque não entra na equação característica: com 6, 12 ou 24 V, o motor leva os mesmos $2{,}07$ s para se acomodar na faixa de $\pm2\%$.
+\item \textbf{Atrito viscoso:} reduz a velocidade final de forma aproximadamente inversamente proporcional a $b$. Também deixa a resposta um pouco mais rápida, mas o efeito é pequeno ($t_{2\%}$ de 2,21 s para 2,01 s), porque o atrito desloca apenas a raiz mecânica ($\approx -b/J$), enquanto o tempo de resposta é dominado pela raiz elétrica ($\approx -R/L$).
+\item As raízes reais, distintas e negativas explicam a forma das curvas: aproximação monotônica do regime, sem oscilação nem ultrapassagem.
+\end{itemize}
+
+\subsection{Limitações do modelo}
+\begin{itemize}
+\item O atrito real inclui uma parcela seca (de Coulomb), não linear, que impede o motor de girar com tensões muito baixas; o modelo não captura esse efeito.
+\item Não foi considerada carga no eixo. Uma carga constante acrescentaria um termo ao lado direito e reduziria $\omega_{reg}$.
+\item Os parâmetros foram tratados como constantes; na prática, $R$ aumenta com o aquecimento do enrolamento.
+\item A fonte foi considerada ideal; na realidade, a corrente de partida é limitada por proteção ou pelo driver eletrônico, e a tensão pode cair sob carga.
+\item Com os parâmetros didáticos usados, $K$ é pequeno e a velocidade final é baixa (cerca de 11 rpm a 12 V), com corrente de regime próxima de $V/R$. Isso mostra que o conjunto de parâmetros serve para estudar a dinâmica, mas não representa um motor comercial específico. Um motor real, com $K$ maior, teria força contraeletromotriz relevante, velocidade final maior e, dependendo dos valores, poderia apresentar raízes complexas (resposta oscilatória).
+\end{itemize}
+
+%================================ 9
+\begin{thebibliography}{9}
+\bibitem{ctms} UNIVERSITY OF MICHIGAN; CARNEGIE MELLON UNIVERSITY; UNIVERSITY OF DETROIT MERCY. \emph{DC Motor Speed: System Modeling}. Control Tutorials for MATLAB \& Simulink. Disponível em: \url{https://ctms.engin.umich.edu/CTMS/index.php?example=MotorSpeed&section=SystemModeling}.
+\bibitem{nise} NISE, N. S. \emph{Engenharia de Sistemas de Controle}. 7. ed. Rio de Janeiro: LTC, 2017.
+\bibitem{boyce} BOYCE, W. E.; DIPRIMA, R. C. \emph{Equações Diferenciais Elementares e Problemas de Valores de Contorno}. 10. ed. Rio de Janeiro: LTC, 2015.
+\bibitem{notas} DIAS, S. A. \emph{Equações diferenciais lineares de ordem n}. Notas de aula de Cálculo III. CESUPA, 2026.
+\bibitem{scipy} VIRTANEN, P. et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. \emph{Nature Methods}, v. 17, p. 261--272, 2020. Documentação de \texttt{solve\_ivp}: \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html}.
+\end{thebibliography}
+
+%================================ 10
+\section{Declaração das contribuições dos integrantes}
+\begin{itemize}
+\item \textbf{Gustavo Teixeira Bittencourt de Oliveira} -- \textit{[descrever a contribuição]}.
+\item \textbf{[Integrante 2]} -- \textit{[descrever a contribuição]}.
+\item \textbf{[Integrante 3]} -- \textit{[descrever a contribuição]}.
+\item \textbf{[Integrante 4]} -- \textit{[descrever a contribuição]}.
+\end{itemize}
+Todos os integrantes revisaram o trabalho completo e estão aptos a explicar a modelagem, a resolução analítica, a implementação e a análise dos cenários.
+
+\appendix
+\section{Código-fonte}
+O código completo está no arquivo \texttt{motor\_cc.py}, entregue junto a este relatório. Trecho central (sistema resolvido numericamente):
+\begin{lstlisting}[language=Python]
+def solucao_numerica(p, t):
+    def f(_, y):
+        i, w = y
+        di = (p["V"] - p["R"] * i - p["K"] * w) / p["L"]
+        dw = (p["K"] * i - p["b"] * w) / p["J"]
+        return [di, dw]
+    sol = solve_ivp(f, (t[0], t[-1]), [0.0, 0.0], method="RK45",
+                    t_eval=t, rtol=1e-9, atol=1e-12)
+    return sol.y[1], sol.y[0]
+\end{lstlisting}
+
+\end{document}
