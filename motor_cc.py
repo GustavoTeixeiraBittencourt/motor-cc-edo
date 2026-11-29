@@ -1,17 +1,10 @@
 """
-Projeto de EDOs Lineares - Tema 5: Motor elétrico de corrente contínua
-------------------------------------------------------------------------
 Modelo:
   Elétrico : L di/dt + R i + K w = V
   Mecânico : J dw/dt + b w     = K i
 Eliminando i  ->  (L J) w'' + (L b + R J) w' + (R b + K^2) w = K V
 CIs (motor parte do repouso): w(0) = 0, i(0) = 0  =>  w'(0) = 0
 
-Execução:  python motor_cc.py
-Requisitos: numpy, scipy, matplotlib   (pip install numpy scipy matplotlib)
-Saída: figuras .png na pasta ./figuras e tabela de métricas no terminal.
-Parâmetros base: University of Michigan, Control Tutorials for MATLAB & Simulink,
-"DC Motor Speed: System Modeling".
 """
 import os
 import numpy as np
